@@ -1,4 +1,4 @@
-# Security audit — 2026-10-28
+# Security audit — 2026-12-03
 
 ## Scope and results
 
@@ -13,10 +13,17 @@ known vulnerabilities. The full audit retains three high findings confined to
 the Lighthouse CI dependency tree; these are documented below, not hidden from
 the raw audit command.
 
-Updated Astro to 7.4.2, Tailwind to 4.3.3, Astro Check to 0.9.12, Lighthouse CI
+Updated Astro to 7.4.14, Tailwind to 4.3.3, Astro Check to 0.9.12, Lighthouse CI
 to 0.15.1, Wrangler to 4.154.0, and transitive packages within their supported
 version ranges. Astro's schema import now uses `astro/zod`. Node 26's deprecated
 `module.register()` warning and all 13 Astro Check hints are resolved.
+
+The 2026-11-28 production deploy failed `pnpm audit --prod` on Astro 7.4.2:
+[GHSA-r3h5-4585-7x3w](https://github.com/advisories/GHSA-r3h5-4585-7x3w) (moderate,
+`@astrojs/node` image endpoint; this site has no Node adapter or runtime image
+endpoint) and [GHSA-mh32-jxcr-mh9f](https://github.com/advisories/GHSA-mh32-jxcr-mh9f)
+(low, dynamic tag names). Both are fixed in Astro 7.4.7 and 7.4.5 respectively.
+The direct dependency is now `astro@^7.4.14`.
 
 Astro 7 changes Markdown processing and whitespace handling. The project explicitly
 keeps the Unified processor, existing rehype transforms, and `compressHTML: true`.
@@ -51,13 +58,22 @@ excluded and the previously verified version is pinned explicitly.
 
 ## Temporary security overrides
 
-`package.json` narrowly overrides three legacy development dependencies:
+`package.json` narrowly overrides legacy development dependencies:
 
 | Dependency | Patched version | Compatibility checked |
 | --- | --- | --- |
 | `tmp` below 0.2.7 | 0.2.7 | `fileSync`, private file mode, cleanup callback |
 | `@lhci/cli > uuid` | 11.1.1 | CommonJS `v4()` used for report filenames |
-| `basic-ftp` below 6.2.1 | 6.2.1 | CommonJS client methods consumed by `get-uri` |
+| `basic-ftp` at or below 6.2.3 | 6.2.6 | `get-uri` FTP client: `access`, `lastMod`, `list`, `downloadTo`, `close` |
+| `ws` 7 below 7.5.14 | 7.5.14 | Same 7.x client already imported by Lighthouse |
+| `ws` 8 below 8.23.0 | 8.23.1 | Same 8.x client already imported by Puppeteer and Miniflare |
+
+`basic-ftp` 6.2.6 closes [GHSA-r4jh-29pc-gfqr](https://github.com/advisories/GHSA-r4jh-29pc-gfqr)
+and [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r).
+`ws` 7.5.14 and 8.23.1 close [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
+on the Lighthouse, Puppeteer, and Wrangler/Miniflare paths. These packages are
+development dependencies; production audit does not include them, and the full
+policy check does.
 
 These overrides avoid replacing Puppeteer or its schema validator with an
 unsupported major version. Remove the overrides when upstream dependencies
