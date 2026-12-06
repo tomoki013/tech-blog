@@ -20,7 +20,7 @@
     "security:audit": "node scripts/audit-dependencies.mjs",
     "security:secrets": "gitleaks git --redact --no-banner",
     "test:security": "node --test scripts/audit-dependencies.test.mjs",
-    "deploy": "pnpm build && wrangler deploy",
+    "deploy": "pnpm build && cf deploy ./dist",
     "perf:js-budget": "node scripts/check-js-budget.mjs",
     "perf:lhci": "lhci autorun",
     "perf": "pnpm build && pnpm perf:js-budget && pnpm perf:lhci"
@@ -44,7 +44,7 @@
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "2.4.15",
     "@lhci/cli": "^0.15.1",
-    "typescript": "^5.9.3",
-    "wrangler": "^4.154.0"
+    "cf": "1.0.0-rc.7",
+    "typescript": "^5.9.3"
   }
 }
