@@ -13,6 +13,7 @@
       "!node_modules",
       "!**/.astro",
       "!**/.wrangler",
+      "!**/.cloudflare",
       "!.lighthouseci",
       "!.claude"
     ]

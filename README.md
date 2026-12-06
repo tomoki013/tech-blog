@@ -124,7 +124,7 @@ Cloudflare Workers Static Assets へデプロイします。
 pnpm deploy
 ```
 
-デプロイ設定は `wrangler.jsonc` を参照してください。
+デプロイ設定は `cloudflare.config.ts` を参照してください（`pnpm deploy` = `astro build` → `cf deploy ./dist`）。
 
 ## プロジェクト構成
 
@@ -297,7 +297,7 @@ Deploy to Cloudflare Workers Static Assets.
 pnpm deploy
 ```
 
-See `wrangler.jsonc` for deployment configuration.
+See `cloudflare.config.ts` for deployment configuration (`pnpm deploy` runs `astro build`, then `cf deploy ./dist`).
 
 ## Project Structure
 

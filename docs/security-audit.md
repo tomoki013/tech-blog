@@ -47,9 +47,10 @@ audit, and the full dependency policy check before building. The CI also tests
 the policy's rejection of new paths, new advisories, expired/stale exceptions,
 and unavailable audit data. Network errors do not pass the dependency check.
 
-GitHub Actions are pinned to verified commit SHAs. Wrangler Action 4.1.3 uses
-Node 24 for the action host, removing the old action's Node 20 deprecation.
-The project's build and Wrangler CLI still run on Node 26.12.1.
+GitHub Actions are pinned to verified commit SHAs. Deployment runs the
+Cloudflare CLI (`cf deploy ./dist`, 2026-12) from the project's own
+dependencies instead of Wrangler Action, so the build and deploy both run on
+Node 26.12.1.
 
 Biome remains at 2.4.15. The compatible-range refresh selected 2.6.3, which added
 Markdown formatting across existing articles and deprecated the current config.
@@ -111,7 +112,7 @@ pnpm typecheck
 pnpm build
 pnpm perf:js-budget
 pnpm perf:lhci
-pnpm exec wrangler deploy --dry-run
+pnpm exec cf deploy --dry-run ./dist
 ```
 
 Use `pnpm audit` for the unchanged, unfiltered full report. It exits nonzero
