@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { evaluateAudit } from "./audit-dependencies.mjs";
@@ -72,24 +71,9 @@ test("network errors and incomplete reports fail closed", () => {
   }
 });
 
-test("security overrides preserve the APIs used by Lighthouse CI and its proxy helper", () => {
+test("the chrome-launcher override keeps the API Lighthouse CI uses", () => {
   const cliRequire = createRequire(import.meta.resolve("@lhci/cli/package.json"));
-  const temp = cliRequire("tmp").fileSync({ postfix: ".html" });
-  try {
-    assert.ok(existsSync(temp.name));
-    assert.equal(statSync(temp.name).mode & 0o777, 0o600);
-  } finally {
-    temp.removeCallback();
-  }
-  assert.equal(existsSync(temp.name), false);
-  assert.match(cliRequire("uuid").v4(), /^[0-9a-f-]{14}4[0-9a-f-]{21}$/);
-
-  const proxyRequire = createRequire(cliRequire.resolve("proxy-agent"));
-  const pacRequire = createRequire(proxyRequire.resolve("pac-proxy-agent"));
-  const uriRequire = createRequire(pacRequire.resolve("get-uri"));
-  const client = new (uriRequire("basic-ftp").Client)();
-  for (const method of ["access", "lastMod", "list", "downloadTo", "close"]) {
-    assert.equal(typeof client[method], "function");
-  }
-  client.close();
+  const { Launcher, launch } = cliRequire("chrome-launcher");
+  assert.equal(typeof launch, "function");
+  assert.equal(typeof Launcher.getInstallations, "function");
 });

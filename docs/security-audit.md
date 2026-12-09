@@ -1,4 +1,4 @@
-# Security audit — 2026-12-03
+# Security audit — 2026-12-03 (updated 2026-12-10)
 
 ## Scope and results
 
@@ -52,49 +52,28 @@ Cloudflare CLI (`cf deploy ./dist`, 2026-12) from the project's own
 dependencies instead of Wrangler Action, so the build and deploy both run on
 Node 26.12.1.
 
-Biome remains at 2.4.15. The compatible-range refresh selected 2.6.3, which added
-Markdown formatting across existing articles and deprecated the current config.
-There was no Biome security finding, so that unrelated formatter migration is
-excluded and the previously verified version is pinned explicitly.
+Biome is on 2.6 (2026-12-10). Its new Markdown formatter would rewrite the
+articles, so `markdown.formatter.enabled` is `false`; the config was migrated
+with `biome migrate` (`preset` instead of `recommended`).
 
 ## Temporary security overrides
 
-`package.json` narrowly overrides legacy development dependencies:
+`pnpm-workspace.yaml` narrowly overrides one development dependency:
 
-| Dependency | Patched version | Compatibility checked |
+| Override | Why | Compatibility checked |
 | --- | --- | --- |
-| `tmp` below 0.2.7 | 0.2.7 | `fileSync`, private file mode, cleanup callback |
-| `@lhci/cli > uuid` | 11.1.1 | CommonJS `v4()` used for report filenames |
-| `basic-ftp` at or below 6.2.3 | 6.2.6 | `get-uri` FTP client: `access`, `lastMod`, `list`, `downloadTo`, `close` |
-| `ws` 7 below 7.5.14 | 7.5.14 | Same 7.x client already imported by Lighthouse |
-| `ws` 8 below 8.23.0 | 8.23.1 | Same 8.x client already imported by Puppeteer and Miniflare |
+| `@lhci/cli > chrome-launcher` → `^1.2.3` | `@lhci/cli` 0.16 still asks for chrome-launcher 0.15, whose rimraf 3 pulls glob 7 (absolute `ignore` bypass) | `Launcher.getInstallations` and `launch`, as used by `@lhci/cli/src/utils.js` (`scripts/audit-dependencies.test.mjs`) |
 
-`basic-ftp` 6.2.6 closes [GHSA-r4jh-29pc-gfqr](https://github.com/advisories/GHSA-r4jh-29pc-gfqr)
-and [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r).
-`ws` 7.5.14 and 8.23.1 close [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
-on the Lighthouse, Puppeteer, and Wrangler/Miniflare paths. These packages are
-development dependencies; production audit does not include them, and the full
-policy check does.
-
-These overrides avoid replacing Puppeteer or its schema validator with an
-unsupported major version. Remove the overrides when upstream dependencies
-request patched versions directly. The Lighthouse integration is exercised
-by the complete seven-URL, three-run performance check.
+The 2026-12-10 update (LHCI 0.16.1, current Lighthouse/Puppeteer) removed the
+earlier `tmp`, `uuid`, `basic-ftp` and `ws` overrides: their patched versions
+are now requested directly. Remove the chrome-launcher override when `@lhci/cli`
+depends on chrome-launcher 1.x.
 
 ## Remaining development-only findings
 
-| Advisory | Dependency and exact scope | Current exposure and follow-up |
-| --- | --- | --- |
-| [GHSA-jmr9-qjv8-65gv](https://github.com/advisories/GHSA-jmr9-qjv8-65gv) | `@lhci/cli > lighthouse > puppeteer-core > @puppeteer/browsers > extract-zip@2.0.1` | Archive symlink traversal; no patched `extract-zip` release. This workflow uses installed Chrome, never browser archive downloads or arbitrary ZIP extraction. Update LHCI/Puppeteer when a compatible fix removes or patches this dependency. |
-| [GHSA-7pqw-9j4j-h8q3](https://github.com/advisories/GHSA-7pqw-9j4j-h8q3) | Same `extract-zip@2.0.1` path | Archive symlink writes; same unused download/extraction path and follow-up. |
-| [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | `@lhci/cli > lighthouse > puppeteer-core > chromium-bidi > zod@3.25.76` | Collection-validation memory exhaustion in WebDriver BiDi. Lighthouse uses CDP, not BiDi; production Astro uses patched Zod 4.6.7. Wait for a compatible Puppeteer/BiDi upgrade rather than substituting Zod 4 into a Zod 3 consumer. |
-
-These exceptions expire on **2027-01-26**. `security/audit-exceptions.json` matches
-each GHSA, severity, package, exact installed version, and complete dependency path.
-Any other package/version/path, new advisory, expired exception, or obsolete
-exception fails `pnpm security:audit`. The separate `pnpm audit --prod` has no
-exceptions. If browser downloading, WebDriver BiDi, remote targets, or untrusted
-inputs are added to the Lighthouse workflow, reassess these exceptions first.
+None. The `extract-zip` and `zod@3` findings under Puppeteer are gone after the
+update, so `security/audit-exceptions.json` is empty. Any new advisory fails
+`pnpm security:audit`; the separate `pnpm audit --prod` has no exceptions.
 
 ## Verification commands
 

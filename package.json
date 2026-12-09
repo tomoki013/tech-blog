@@ -5,9 +5,9 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=26.12.1 <27"
+    "node": ">=26.15.0 <27"
   },
-  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -26,25 +26,16 @@
     "perf": "pnpm build && pnpm perf:js-budget && pnpm perf:lhci"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.4",
-    "@tailwindcss/vite": "^4.3.3",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
-    "tailwindcss": "^4.3.3"
-  },
-  "pnpm": {
-    "overrides": {
-      "@lhci/cli>uuid": "11.1.1",
-      "basic-ftp@<=6.2.3": "6.2.6",
-      "tmp@<0.2.7": "0.2.7",
-      "ws@>=7.0.0 <7.5.14": "7.5.14",
-      "ws@>=8.0.0 <8.23.0": "8.23.1"
-    }
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "2.4.15",
-    "@lhci/cli": "^0.15.1",
-    "cf": "1.0.0-rc.7",
-    "typescript": "^5.9.3"
+    "@biomejs/biome": "^2.6.10",
+    "@lhci/cli": "^0.16.1",
+    "cf": "^1.0.0-rc.9",
+    "typescript": "^6.0.3"
   }
 }

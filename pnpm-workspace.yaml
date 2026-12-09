@@ -1,0 +1,11 @@
+# pnpm 12 runs install scripts only for packages named here.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# @lhci/cli 0.16 still depends on chrome-launcher 0.15, whose rimraf 3 pulls
+# glob 7 (GHSA: absolute ignore patterns bypassed). chrome-launcher 1.x keeps
+# the same launch API without rimraf. Drop once @lhci/cli moves on.
+overrides:
+  "@lhci/cli>chrome-launcher": ^1.2.3
