@@ -287,7 +287,7 @@ pnpm test:security
 pnpm security:secrets
 ```
 
-`mise install` provides Gitleaks. See the [security audit record](./docs/security-audit.md) for the three remaining development-tool findings and expiring exceptions. `pnpm audit` shows the unfiltered full report.
+`mise install` provides Gitleaks. See the [security audit record](./docs/security-audit.md) for the one remaining override (no open findings). `pnpm audit` shows the unfiltered full report.
 
 ## Deployment
 
