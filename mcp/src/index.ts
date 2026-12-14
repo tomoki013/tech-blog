@@ -1,6 +1,5 @@
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { isAllowedRequest, jsonResponse, limitRequestBody } from "./middleware/request.ts";
-import { createServer } from "./server.ts";
+import { handleMcpRequest } from "./server.ts";
 
 interface Env {
   MCP_ENABLED: string;
@@ -41,18 +40,11 @@ export default {
       const bounded = await limitRequestBody(request);
       if (!bounded) return jsonResponse({ error: "Request body too large" }, 413);
 
-      const server = createServer(env.SITE_ORIGIN);
-      const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-      try {
-        await server.connect(transport);
-        const response = await transport.handleRequest(bounded);
-        const headers = new Headers(response.headers);
-        headers.set("Cache-Control", "no-store");
-        headers.set("X-Content-Type-Options", "nosniff");
-        return new Response(response.body, { status: response.status, headers });
-      } finally {
-        await server.close();
-      }
+      const response = await handleMcpRequest(bounded, env.SITE_ORIGIN);
+      const headers = new Headers(response.headers);
+      headers.set("Cache-Control", "no-store");
+      headers.set("X-Content-Type-Options", "nosniff");
+      return new Response(response.body, { status: response.status, headers });
     } catch {
       console.error("Portfolio MCP request failed");
       return jsonResponse({ error: "Portfolio MCP unavailable" }, 503);

@@ -6,9 +6,12 @@ export const localeSchema = z.enum(locales);
 export type Locale = z.infer<typeof localeSchema>;
 
 export const localeInput = { locale: z.optional(localeSchema) };
-export const identifier = z
-  .string()
-  .check(z.minLength(1), z.maxLength(160), z.regex(/^[\p{L}\p{M}\p{N}_-]+$/u));
+// Keep Unicode matching in runtime validation so the advertised JSON Schema stays portable.
+export const identifier = z.string().check(
+  z.minLength(1),
+  z.maxLength(160),
+  z.refine((value: string) => /^[\p{L}\p{M}\p{N}_-]+$/u.test(value)),
+);
 
 export const profileInput = z.strictObject(localeInput);
 export const projectInput = z.strictObject({ ...localeInput, id: identifier });

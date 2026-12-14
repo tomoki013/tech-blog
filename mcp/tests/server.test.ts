@@ -1,5 +1,4 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it, vi } from "vitest";
 import worker from "../src/index.ts";
 
@@ -12,15 +11,28 @@ const env = {
 };
 
 describe("Public MCP over Streamable HTTP", () => {
-  it("initializes, lists seven read-only tools and returns public results", async () => {
+  it.each([
+    { era: "legacy", mode: "legacy" },
+    { era: "modern", mode: { pin: "2026-07-28" } },
+  ] as const)("lists seven read-only tools and returns public results with the $era protocol", async ({
+    era,
+    mode,
+  }) => {
     const transport = new StreamableHTTPClientTransport(url, {
       fetch: (input, init) => worker.fetch(new Request(input, init), env),
     });
-    const client = new Client({ name: "portfolio-test", version: "0.1.0" });
+    const client = new Client(
+      { name: "portfolio-test", version: "0.1.0" },
+      { versionNegotiation: { mode } },
+    );
 
     try {
       await client.connect(transport);
-      expect(client.getServerVersion()?.version).toBe("0.1.0");
+      expect(client.getProtocolEra()).toBe(era);
+      expect(client.getServerVersion()).toMatchObject({
+        name: "tomokichi-portfolio",
+        version: "0.1.0",
+      });
       const { tools } = await client.listTools();
       expect(tools.map(({ name }) => name)).toEqual([
         "get_profile",
@@ -38,6 +50,10 @@ describe("Public MCP over Streamable HTTP", () => {
         properties: { query: { maxLength: 160 } },
       });
 
+      const articleSchema = tools.find((tool) => tool.name === "get_article")?.inputSchema;
+      expect(articleSchema?.properties?.slug).toMatchObject({ type: "string", maxLength: 160 });
+      expect(articleSchema?.properties?.slug).not.toHaveProperty("pattern");
+
       const result = await client.callTool({
         name: "get_article",
         arguments: { slug: "about-this-blog", locale: "en" },
@@ -54,6 +70,7 @@ describe("Public MCP over Streamable HTTP", () => {
       for (const args of [
         { slug: "tabidea-itinerary-pipeline-cloud-run-migration" },
         { slug: "about-this-blog", url: "https://example.com/" },
+        { slug: "about/this/blog" },
       ]) {
         const rejected = await client.callTool({ name: "get_article", arguments: args });
         expect(rejected.isError).toBe(true);

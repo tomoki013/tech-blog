@@ -9,11 +9,11 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@tech-blog/portfolio-core": "workspace:*",
-    "zod": "^4.6.7"
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@tech-blog/portfolio-core": "workspace:*"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
     "@cloudflare/vite-plugin": "^2.0.3",
     "cf": "1.1.0",
     "vite": "^8.4.2"
