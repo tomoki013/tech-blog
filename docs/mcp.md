@@ -15,9 +15,9 @@ mise run setup
 mise run dev:mcp
 ```
 
-Use `http://127.0.0.1:8787/mcp` as a Streamable HTTP endpoint. A client must
-initialise the connection and send JSON-RPC requests over HTTP POST. The
-transport supports stateless JSON responses. `GET /health` reports availability.
+Use `http://127.0.0.1:8787/mcp` as a Streamable HTTP endpoint. The server accepts
+stateless JSON-RPC POST requests from clients using MCP 2026-07-28 and from
+2025-era clients using the `initialize` handshake. `GET /health` reports availability.
 
 ## Tools
 
