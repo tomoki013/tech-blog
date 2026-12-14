@@ -7,6 +7,8 @@ that support remote MCP over Streamable HTTP. Authentication is unnecessary.
 
 Production endpoint: `{{MCP_URL}}`
 
+Use an MCP client that supports protocol revision `2026-07-28` over Streamable HTTP.
+
 For local development:
 
 ```sh
@@ -15,9 +17,8 @@ mise run setup
 mise run dev:mcp
 ```
 
-Use `http://127.0.0.1:8787/mcp` as a Streamable HTTP endpoint. The server accepts
-stateless JSON-RPC POST requests from clients using MCP 2026-07-28 and from
-2025-era clients using the `initialize` handshake. `GET /health` reports availability.
+Use `http://127.0.0.1:8787/mcp` for local Streamable HTTP development.
+`GET /health` reports availability.
 
 ## Tools
 
@@ -61,5 +62,5 @@ job. Use `MCP_ENABLED=false` for a local CLI deploy. The deployed endpoint then
 returns 503, including on `/health`. Redeploy with the value set to `true` to
 resume service.
 
-- [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+- [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
 - [Cloudflare Worker rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
