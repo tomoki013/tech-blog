@@ -44,6 +44,13 @@ jobs:
       - name: Build Astro and Public MCP
         run: mise run build
 
+      - name: Dry-run the production deploy tasks
+        run: |
+          mise run deploy:web -- --dry-run
+          mise run deploy:mcp -- --dry-run
+        env:
+          MCP_HOST: ${{ vars.PORTFOLIO_MCP_HOST || 'portfolio-mcp.example.workers.dev' }}
+
       - name: Check JavaScript budget
         run: mise run perf:js-budget
 
