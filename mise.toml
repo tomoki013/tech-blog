@@ -45,11 +45,11 @@ run = "pnpm perf:js-budget"
 run = "pnpm perf:lhci"
 
 [tasks."deploy:web"]
-run = "pnpm deploy"
+run = "pnpm run deploy"
 
 [tasks."deploy:mcp"]
 depends = ["generate"]
 run = '''
 : "${MCP_HOST:?Set MCP_HOST to the Worker hostname in your Cloudflare zone}"
-pnpm --filter @tech-blog/portfolio-mcp deploy
+pnpm --filter @tech-blog/portfolio-mcp run deploy
 '''
