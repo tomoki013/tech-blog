@@ -5,3 +5,7 @@
 # and garble multibyte (e.g. Japanese) text. Pin the charset here.
 /*.md
   Content-Type: text/markdown; charset=utf-8
+
+/*
+  Permissions-Policy: tools=(self)
+  Origin-Agent-Cluster: ?1

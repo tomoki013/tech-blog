@@ -8,6 +8,27 @@ Astro と Tailwind CSS v4 で構築した、軽量・高速・多言語対応の
 
 記事を読むためのサイトとして、不要なクライアント JavaScript や常設機能をできるだけ増やさず、Markdown から静的 HTML を生成して Cloudflare から配信することを重視しています。
 
+## Portfolio MCP / WebMCP
+
+公開プロフィール・制作実績・記事は、Public MCP と WebMCP から共通のツールで参照できます。
+Public MCP は独立した Cloudflare Worker で動作し、WebMCP は対応ブラウザでページ遷移も行えます。
+
+- [Public MCP の接続・運用ガイド](docs/mcp.md)
+- [WebMCP のツールと開発ガイド](docs/webmcp.md)
+
+```sh
+mise install
+mise run setup
+mise run dev       # Astro
+mise run dev:mcp   # Public MCP Worker
+mise run check
+mise run test
+mise run build
+```
+
+公開スナップショットはビルド時に生成します。開発サーバーの起動中に元データを編集した場合は
+`mise run generate` で再生成してください。
+
 ## 設計方針
 
 - **軽量・高速**
@@ -26,7 +47,7 @@ Astro と Tailwind CSS v4 で構築した、軽量・高速・多言語対応の
   - 将来的に記事ごとの翻訳・未翻訳状態を管理しやすい構成
 
 - **最小限の機能**
-  - 認証、課金、DB、API、CMS は持たない
+  - 静的サイトは認証、課金、DB、CMS に依存しない
   - React や MDX は使わない
   - 検索機能などは必要になった時に追加する
 
@@ -83,7 +104,7 @@ Astro と Tailwind CSS v4 で構築した、軽量・高速・多言語対応の
 
 ```bash
 mise install
-mise exec -- pnpm install --frozen-lockfile
+mise run setup
 cp .env.example .env
 ```
 
@@ -94,34 +115,32 @@ CI とデプロイも `mise.toml` のツールチェーンを使用します。�
 ## 開発
 
 ```bash
-pnpm dev
+mise run dev
 ```
 
 ## 品質チェック
 
 ```bash
-pnpm check      # Biome による lint / format チェック
-pnpm typecheck  # TypeScript の型チェック
-pnpm build      # 本番ビルド
+mise run check  # Biome と TypeScript
+mise run test   # Vitest と監査ポリシー
+mise run build  # Astro と Public MCP
 ```
 
 依存関係とシークレットの検査も CI・デプロイ前に実行します。
 
 ```bash
-pnpm audit --prod
-pnpm security:audit
-pnpm test:security
-pnpm security:secrets
+mise run audit
+mise run security:secrets
 ```
 
-Gitleaks は `mise install` で導入されます。開発ツールに残る3件の指摘と期限付き例外は [セキュリティ監査記録](./docs/security-audit.md) を参照してください。`pnpm audit` は例外を適用しない全件レポートを表示します。
+`mise run audit` は本番依存と全Workspaceを検査します。[セキュリティ監査記録](docs/security-audit.md) を参照してください。
 
 ## デプロイ
 
 Cloudflare Workers Static Assets へデプロイします。
 
 ```bash
-pnpm deploy
+mise run deploy:web
 ```
 
 デプロイ設定は `cloudflare.config.ts` を参照してください（`pnpm deploy` = `astro build` → `cf deploy ./dist`）。
@@ -256,7 +275,7 @@ Other large permanent features are not planned for now.
 
 ```bash
 mise install
-mise exec -- pnpm install --frozen-lockfile
+mise run setup
 cp .env.example .env
 ```
 
@@ -267,37 +286,35 @@ Update `PUBLIC_SITE_URL` in `.env` with the production URL.
 ## Development
 
 ```bash
-pnpm dev
+mise run dev
 ```
 
 ## Quality Checks
 
 ```bash
-pnpm check      # Lint and format check with Biome
-pnpm typecheck  # TypeScript type check
-pnpm build      # Production build
+mise run check  # Biome and TypeScript
+mise run test   # Vitest and audit policy
+mise run build  # Astro and Public MCP
 ```
 
 CI and deployment also check dependencies and secrets:
 
 ```bash
-pnpm audit --prod
-pnpm security:audit
-pnpm test:security
-pnpm security:secrets
+mise run audit
+mise run security:secrets
 ```
 
-`mise install` provides Gitleaks. See the [security audit record](./docs/security-audit.md) for the three remaining development-tool findings and expiring exceptions. `pnpm audit` shows the unfiltered full report.
+`mise run audit` checks the production and full workspace dependency graphs. See the [security audit record](docs/security-audit.md).
 
 ## Deployment
 
 Deploy to Cloudflare Workers Static Assets.
 
 ```bash
-pnpm deploy
+mise run deploy:web
 ```
 
-See `cloudflare.config.ts` for deployment configuration (`pnpm deploy` runs `astro build`, then `cf deploy ./dist`).
+See `cloudflare.config.ts` for the static website deployment. The [Public MCP guide](docs/mcp.md) covers independent Worker deployments.
 
 ## Project Structure
 

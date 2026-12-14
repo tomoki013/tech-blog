@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { evaluateAudit } from "./audit-dependencies.mjs";
@@ -72,24 +71,12 @@ test("network errors and incomplete reports fail closed", () => {
   }
 });
 
-test("security overrides preserve the APIs used by Lighthouse CI and its proxy helper", () => {
-  const cliRequire = createRequire(import.meta.resolve("@lhci/cli/package.json"));
-  const temp = cliRequire("tmp").fileSync({ postfix: ".html" });
-  try {
-    assert.ok(existsSync(temp.name));
-    assert.equal(statSync(temp.name).mode & 0o777, 0o600);
-  } finally {
-    temp.removeCallback();
-  }
-  assert.equal(existsSync(temp.name), false);
-  assert.match(cliRequire("uuid").v4(), /^[0-9a-f-]{14}4[0-9a-f-]{21}$/);
-
-  const proxyRequire = createRequire(cliRequire.resolve("proxy-agent"));
-  const pacRequire = createRequire(proxyRequire.resolve("pac-proxy-agent"));
-  const uriRequire = createRequire(pacRequire.resolve("get-uri"));
-  const client = new (uriRequire("basic-ftp").Client)();
-  for (const method of ["access", "lastMod", "list", "downloadTo", "close"]) {
-    assert.equal(typeof client[method], "function");
-  }
-  client.close();
+test("Astro's SVG optimizer handles selectors with the patched tokenizer", () => {
+  const astroRequire = createRequire(import.meta.resolve("astro"));
+  const { optimize } = astroRequire("svgo");
+  const { data } = optimize(
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>rect.ready{fill:red}</style><rect class="ready" width="8" height="8"/></svg>',
+  );
+  assert.match(data, /<svg\b/);
+  assert.match(data, /style="fill:red"|fill="red"/);
 });

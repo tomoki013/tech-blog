@@ -13,8 +13,10 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
+    timeout-minutes: 15
+    env:
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      PUBLIC_PORTFOLIO_MCP_HOST: ${{ vars.PORTFOLIO_MCP_HOST }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -25,36 +27,25 @@ jobs:
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: mise run setup
 
       - name: Scan Git history for secrets
-        run: pnpm security:secrets
+        run: mise run security:secrets
 
-      - name: Test audit policy
-        run: pnpm test:security
+      - name: Audit dependencies
+        run: mise run audit
 
-      - name: Audit production dependencies
-        run: pnpm audit --prod
+      - name: Check formatting, lint and types
+        run: mise run check
 
-      - name: Audit all dependencies
-        run: pnpm security:audit
+      - name: Test
+        run: mise run test
 
-      - name: Check formatting and lint
-        run: pnpm check
-
-      - name: Run linter
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
-        env:
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      - name: Build Astro and Public MCP
+        run: mise run build
 
       - name: Check JavaScript budget
-        run: pnpm perf:js-budget
+        run: mise run perf:js-budget
 
       - name: Run Lighthouse CI
-        run: pnpm perf:lhci
+        run: mise run perf:lhci

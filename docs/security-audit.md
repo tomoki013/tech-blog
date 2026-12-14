@@ -1,6 +1,33 @@
-# Security audit — 2026-12-03
+# Dependency audit
 
-## Scope and results
+On 2026-12-14, the full workspace audit reported seven findings before the
+Portfolio MCP changes. Lighthouse CI 0.17.0 removes the affected dependency
+paths for `extract-zip`, the old WebDriver BiDi `zod`, and `glob`. The three
+previous audit exceptions were removed. The workspace uses `css-what` 8.1.0
+through an override until SVGO and css-select accept the patched series.
+The SVG optimizer test checks that the patched tokenizer and Astro work together.
+
+- [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4)
+- [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942)
+- [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
+
+Node 26.12.1, pnpm 10.34.9 and Gitleaks 8.30.1 are pinned in `mise.toml`.
+CI installs the shared lockfile with frozen resolution, scans full Git history
+with secrets redacted and checks both the production and full dependency graphs.
+Network errors and incomplete reports fail the audit. The exceptions file is
+empty and the policy tests cover stale or expired exceptions and unreviewed paths.
+
+```sh
+mise install
+mise run setup
+mise run audit
+mise run security:secrets
+mise run test
+```
+
+## Previous audit — 2026-12-03
+
+### Scope and results
 
 The site stays fully static (`output: "static"`). There is no Node server,
 runtime image endpoint, user upload, authentication, database, or CMS in production.
@@ -31,7 +58,7 @@ keeps the Unified processor, existing rehype transforms, and `compressHTML: true
 dependency preserves link cards, table wrappers, task-list labels, and highlighting.
 It does not enable MDX or add browser JavaScript.
 
-## Package manager and CI
+### Package manager and CI
 
 pnpm itself is not covered by the application's dependency audit. Version 10.19.0
 is affected by installation path-traversal advisories including
@@ -57,7 +84,7 @@ Markdown formatting across existing articles and deprecated the current config.
 There was no Biome security finding, so that unrelated formatter migration is
 excluded and the previously verified version is pinned explicitly.
 
-## Temporary security overrides
+### Temporary security overrides
 
 `package.json` narrowly overrides legacy development dependencies:
 
@@ -81,7 +108,7 @@ unsupported major version. Remove the overrides when upstream dependencies
 request patched versions directly. The Lighthouse integration is exercised
 by the complete seven-URL, three-run performance check.
 
-## Remaining development-only findings
+### Remaining development-only findings
 
 | Advisory | Dependency and exact scope | Current exposure and follow-up |
 | --- | --- | --- |
@@ -96,7 +123,7 @@ exception fails `pnpm security:audit`. The separate `pnpm audit --prod` has no
 exceptions. If browser downloading, WebDriver BiDi, remote targets, or untrusted
 inputs are added to the Lighthouse workflow, reassess these exceptions first.
 
-## Verification commands
+### Verification commands
 
 Run inside a mise-enabled shell, or prefix commands with `mise exec --`:
 

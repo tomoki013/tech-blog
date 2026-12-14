@@ -4,51 +4,89 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target
+        type: choice
+        options:
+          - web
+          - mcp
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy to Cloudflare Workers
+  verify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
-
       - name: Set up toolchain (mise)
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: mise run setup
+      - run: mise run security:secrets
+      - run: mise run audit
+      - run: mise run check
+      - run: mise run test
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Scan Git history for secrets
-        run: pnpm security:secrets
-
-      - name: Audit production dependencies
-        run: pnpm audit --prod
-
-      - name: Audit all dependencies
-        run: pnpm security:audit
-
-      - name: Check formatting and lint
-        run: pnpm check
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
+  web:
+    name: Deploy Astro website
+    needs: verify
+    if: github.event_name == 'push' || inputs.target == 'web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: mise run setup
+      - name: Deploy website
+        run: mise run deploy:web
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          PUBLIC_WEBMCP_ENABLED: ${{ vars.PUBLIC_WEBMCP_ENABLED }}
+          PUBLIC_PORTFOLIO_MCP_HOST: ${{ vars.PORTFOLIO_MCP_HOST }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_QUIET: "1"
 
-      - name: Deploy to Cloudflare Workers
-        run: pnpm exec cf deploy ./dist
+  mcp:
+    name: Deploy Public MCP Worker
+    needs: verify
+    if: (github.event_name == 'push' && vars.PORTFOLIO_MCP_HOST != '') || inputs.target == 'mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MCP_HOST: ${{ vars.PORTFOLIO_MCP_HOST }}
+      MCP_ENABLED: ${{ vars.PORTFOLIO_MCP_ENABLED || 'true' }}
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: mise run setup
+      - name: Deploy Public MCP
+        run: mise run deploy:mcp
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_QUIET: "1"
+      - name: Verify Worker health
+        run: |
+          expected=200
+          if [ "$MCP_ENABLED" != "true" ]; then expected=503; fi
+          for attempt in 1 2 3 4 5; do
+            status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 10 "https://${MCP_HOST}/health") || status=000
+            if [ "$status" = "$expected" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "Public MCP health returned $status (expected $expected)"
+          exit 1

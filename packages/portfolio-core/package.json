@@ -1,0 +1,14 @@
+{
+  "name": "@tech-blog/portfolio-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./data": "./src/data.ts",
+    "./schema": "./src/schemas.ts",
+    "./tools": "./src/tools.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,20 @@
+packages:
+  - packages/*
+  - mcp
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd
+
+overrides:
+  # SVGO and css-select use the public tokenizer API. Drop once upstream
+  # accepts the patched version.
+  "css-what@>=7.0.0 <8.1.0": "8.1.0"
+
+packageExtensions:
+  # The Astro language server WASM build uses emnapi core 1.x. Give its WASM
+  # runtime the matching peer instead of inheriting the Astro compiler's 2.x.
+  "@astrojs/astro2tsx@0.1.3":
+    dependencies:
+      "@emnapi/runtime": "1.11.3"

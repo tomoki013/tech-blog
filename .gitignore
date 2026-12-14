@@ -4,6 +4,7 @@ node_modules/
 
 # build output
 dist/
+/packages/portfolio-core/generated/
 .astro/
 .wrangler/
 .cloudflare/
