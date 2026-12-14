@@ -4,8 +4,15 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["astro/client"]
+    "types": ["astro/client", "node"]
   },
-  "include": [".astro/types.d.ts", "src/**/*"],
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "mcp/**/*.ts",
+    "packages/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.config.ts"
+  ],
   "exclude": ["dist", "node_modules"]
 }

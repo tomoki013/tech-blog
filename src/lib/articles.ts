@@ -1,4 +1,5 @@
 import { type CollectionEntry, getCollection } from "astro:content";
+import { isPublishedArticleData } from "@/data/article-frontmatter";
 import type { ProjectId } from "@/data/project-ids";
 import type { Locale } from "@/i18n/config";
 import { getArticlePath } from "@/i18n/config";
@@ -13,7 +14,7 @@ export const getSlugFromId = (id: string, locale: Locale) =>
 export const isArticleInLocale = (article: ArticleEntry, locale: Locale) =>
   article.id.startsWith(localePrefix(locale));
 
-export const isPublishedArticle = (article: ArticleEntry) => !article.data.draft;
+export const isPublishedArticle = (article: ArticleEntry) => isPublishedArticleData(article.data);
 
 const sortByPublishedAtDesc = (articles: ArticleEntry[]) =>
   articles.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());

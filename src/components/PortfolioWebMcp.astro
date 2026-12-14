@@ -1,0 +1,12 @@
+<script>
+  import type { WebMcpDocument } from "@/webmcp/types";
+
+  const doc: WebMcpDocument = document;
+  const context = doc.modelContext;
+  if (context?.registerTool && window.top === window) {
+    const ready = Promise.all([import("@/webmcp/register"), import("astro:transitions/client")])
+      .then(([{ installWebMcp }, { navigate }]) => installWebMcp(doc, navigate))
+      .catch(() => {});
+    context.waitForToolsUntil?.(ready);
+  }
+</script>

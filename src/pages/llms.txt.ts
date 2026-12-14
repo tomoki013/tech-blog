@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
-import type { Locale } from "@/i18n/config";
+import { getArticleMarkdownPath, type Locale } from "@/i18n/config";
 import { getArticlesWithPaths } from "@/lib/articles";
 import { absoluteUrl } from "@/lib/seo";
 import { siteConfig } from "@/site.config";
 
 const articleMarkdownUrl = (locale: Locale, slug: string) =>
-  absoluteUrl(locale === "ja" ? `/articles/${slug}.md` : `/en/articles/${slug}.md`);
+  absoluteUrl(getArticleMarkdownPath(locale, slug));
 
 const renderArticleList = async (locale: Locale) => {
   const articles = await getArticlesWithPaths(locale);
@@ -44,6 +44,11 @@ ${enArticles}
 - [About](${absoluteUrl("/about/")}): Author profile and focus areas.
 - [Works](${absoluteUrl("/works/")}): Projects and case studies.
 - [Archive](${absoluteUrl("/archived/")}): Older posts.
+
+## Agent tools
+
+- [Public MCP guide](${absoluteUrl("/mcp-guide.md")})
+- [WebMCP guide](${absoluteUrl("/webmcp-guide.md")})
 
 ## Feeds
 

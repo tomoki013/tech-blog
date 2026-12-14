@@ -1,0 +1,21 @@
+name: Public MCP health
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    if: vars.PORTFOLIO_MCP_HOST != '' && (vars.PORTFOLIO_MCP_ENABLED == '' || vars.PORTFOLIO_MCP_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Public MCP health
+        env:
+          MCP_HOST: ${{ vars.PORTFOLIO_MCP_HOST }}
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 10 "https://${MCP_HOST}/health" |
+            jq --exit-status '.status == "ok"'

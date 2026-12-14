@@ -25,6 +25,8 @@ export const getLicensePath = (locale: Locale) =>
   locale === defaultLocale ? "/license/" : `/${locale}/license/`;
 export const getArticlePath = (locale: Locale, slug: string) =>
   locale === defaultLocale ? `/articles/${slug}/` : `/${locale}/articles/${slug}/`;
+export const getArticleMarkdownPath = (locale: Locale, slug: string) =>
+  locale === defaultLocale ? `/articles/${slug}.md` : `/${locale}/articles/${slug}.md`;
 export const getRssPath = (locale: Locale) =>
   locale === defaultLocale ? "/rss.xml" : `/${locale}/rss.xml`;
 export const getWorksPath = (locale: Locale) =>

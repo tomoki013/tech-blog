@@ -1,0 +1,101 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { describe, expect, it, vi } from "vitest";
+import worker from "../src/index.ts";
+
+const url = new URL("https://mcp.example.com/mcp");
+const env = {
+  MCP_ENABLED: "true",
+  MCP_ORIGIN: url.origin,
+  SITE_ORIGIN: "https://portfolio.example.com",
+  PORTFOLIO_RATE_LIMIT: { limit: async () => ({ success: true }) },
+};
+
+describe("Public MCP over Streamable HTTP", () => {
+  it("initializes, lists seven read-only tools and returns public results", async () => {
+    const transport = new StreamableHTTPClientTransport(url, {
+      fetch: (input, init) => worker.fetch(new Request(input, init), env),
+    });
+    const client = new Client({ name: "portfolio-test", version: "0.1.0" });
+
+    try {
+      await client.connect(transport);
+      expect(client.getServerVersion()?.version).toBe("0.1.0");
+      const { tools } = await client.listTools();
+      expect(tools.map(({ name }) => name)).toEqual([
+        "get_profile",
+        "list_projects",
+        "get_project",
+        "get_technical_stack",
+        "list_articles",
+        "search_articles",
+        "get_article",
+      ]);
+      expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
+      expect(tools.find((tool) => tool.name === "search_articles")?.inputSchema).toMatchObject({
+        additionalProperties: false,
+        required: ["query"],
+        properties: { query: { maxLength: 160 } },
+      });
+
+      const result = await client.callTool({
+        name: "get_article",
+        arguments: { slug: "about-this-blog", locale: "en" },
+      });
+      expect(result.structuredContent).toMatchObject({
+        locale: "en",
+        article: {
+          slug: "about-this-blog",
+          url: "https://portfolio.example.com/en/articles/about-this-blog/",
+        },
+      });
+      expect(result.structuredContent).not.toHaveProperty("article.body");
+
+      for (const args of [
+        { slug: "tabidea-itinerary-pipeline-cloud-run-migration" },
+        { slug: "about-this-blog", url: "https://example.com/" },
+      ]) {
+        const rejected = await client.callTool({ name: "get_article", arguments: args });
+        expect(rejected.isError).toBe(true);
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("verifies host and origin, enforces rate and body limits, and can be disabled", async () => {
+    const limit = vi.fn(async () => ({ success: false }));
+    const limited = { ...env, PORTFOLIO_RATE_LIMIT: { limit } };
+    const request = (headers?: HeadersInit) => new Request(url, { method: "POST", headers });
+
+    expect(
+      (await worker.fetch(request({ Origin: "https://elsewhere.example.com" }), limited)).status,
+    ).toBe(403);
+    expect((await worker.fetch(request({ Host: "elsewhere.example.com" }), limited)).status).toBe(
+      403,
+    );
+    expect(
+      (
+        await worker.fetch(
+          new Request("https://elsewhere.example.com/mcp", { method: "POST" }),
+          limited,
+        )
+      ).status,
+    ).toBe(403);
+    expect(limit).not.toHaveBeenCalled();
+
+    const rejected = await worker.fetch(
+      request({ Origin: url.origin, "CF-Connecting-IP": "192.0.2.1" }),
+      limited,
+    );
+    expect(rejected.status).toBe(429);
+    expect(rejected.headers.get("Retry-After")).toBe("60");
+    expect(limit).toHaveBeenCalledWith({ key: "192.0.2.1" });
+
+    const oversized = new Request(url, { method: "POST", body: "a".repeat(17 * 1024) });
+    expect((await worker.fetch(oversized, env)).status).toBe(413);
+    expect((await worker.fetch(new Request(url), env)).status).toBe(405);
+    expect((await worker.fetch(request(), { ...env, MCP_ENABLED: "false" })).status).toBe(503);
+    expect((await worker.fetch(new Request(new URL("/health", url)), env)).status).toBe(200);
+  });
+});

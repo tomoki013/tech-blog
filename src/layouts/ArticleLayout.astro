@@ -2,7 +2,6 @@
 import type { MarkdownHeading } from "astro";
 import ArticleExport from "@/components/ArticleExport.astro";
 import RelatedProjects from "@/components/RelatedProjects.astro";
-import WebMcp from "@/components/WebMcp.astro";
 import type { ProjectId } from "@/data/project-ids";
 import type { Project } from "@/data/projects";
 import type { Locale } from "@/i18n/config";
@@ -197,7 +196,6 @@ const hasToc = filteredToc.length > 0;
     </div>
   </article>
 
-  <WebMcp mdHref={mdHref} title={title} />
 
   {hasToc && (
     <button

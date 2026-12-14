@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/seo";
 
 /**
  * Machine-readable representations of an article, shared by the `.md` / `.json`
- * endpoints, the article export UI, the WebMCP tool, and `llms-full.txt`.
+ * endpoints, the article export UI, and `llms-full.txt`.
  */
 
 const toIso = (date: Date | undefined) => date?.toISOString();

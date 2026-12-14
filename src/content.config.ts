@@ -1,22 +1,14 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
-import { z } from "astro/zod";
-import { projectIds } from "@/data/project-ids";
+import { articleFrontmatter, generateArticleId } from "@/data/article-frontmatter";
 
 const articles = defineCollection({
   loader: glob({
     base: "./src/content/articles",
     pattern: "**/*.md",
+    generateId: generateArticleId,
   }),
-  schema: z.object({
-    title: z.string().min(1),
-    description: z.string().min(1),
-    publishedAt: z.coerce.date(),
-    updatedAt: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    projectIds: z.array(z.enum(projectIds)).default([]),
-  }),
+  schema: articleFrontmatter,
 });
 
 export const collections = { articles };

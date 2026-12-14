@@ -1,6 +1,55 @@
-# Runtime and package manager are pinned here so local machines and CI resolve
-# identically (Tomokichi rules: common/dependencies.md). Run `mise install` once.
+# Run `mise install` once. Developers and CI use the same version pins and tasks.
 [tools]
 node = "26.12.1"
 "npm:pnpm" = "10.34.9"
 gitleaks = "8.30.1"
+
+[tasks.setup]
+run = "pnpm install --frozen-lockfile"
+
+[tasks.dev]
+run = "pnpm dev"
+
+[tasks."dev:mcp"]
+depends = ["generate"]
+run = "pnpm --filter @tech-blog/portfolio-mcp dev"
+
+[tasks.generate]
+run = "pnpm generate"
+
+[tasks.check]
+run = ["pnpm check", "pnpm typecheck"]
+
+[tasks.test]
+run = "pnpm test"
+
+[tasks."test:mcp"]
+run = "pnpm test:mcp"
+
+[tasks."test:webmcp"]
+run = "pnpm test:webmcp"
+
+[tasks.build]
+run = "pnpm build"
+
+[tasks.audit]
+run = ["pnpm audit --prod", "pnpm security:audit"]
+
+[tasks."security:secrets"]
+run = "pnpm security:secrets"
+
+[tasks."perf:js-budget"]
+run = "pnpm perf:js-budget"
+
+[tasks."perf:lhci"]
+run = "pnpm perf:lhci"
+
+[tasks."deploy:web"]
+run = "pnpm deploy"
+
+[tasks."deploy:mcp"]
+depends = ["generate"]
+run = '''
+: "${MCP_HOST:?Set MCP_HOST to the Worker hostname in your Cloudflare zone}"
+pnpm --filter @tech-blog/portfolio-mcp deploy
+'''
