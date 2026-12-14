@@ -11,24 +11,18 @@ const env = {
 };
 
 describe("Public MCP over Streamable HTTP", () => {
-  it.each([
-    { era: "legacy", mode: "legacy" },
-    { era: "modern", mode: { pin: "2026-07-28" } },
-  ] as const)("lists seven read-only tools and returns public results with the $era protocol", async ({
-    era,
-    mode,
-  }) => {
+  it("lists seven read-only tools and returns public results with MCP 2026-07-28", async () => {
     const transport = new StreamableHTTPClientTransport(url, {
       fetch: (input, init) => worker.fetch(new Request(input, init), env),
     });
     const client = new Client(
       { name: "portfolio-test", version: "0.1.0" },
-      { versionNegotiation: { mode } },
+      { versionNegotiation: { mode: { pin: "2026-07-28" } } },
     );
 
     try {
       await client.connect(transport);
-      expect(client.getProtocolEra()).toBe(era);
+      expect(client.getProtocolEra()).toBe("modern");
       expect(client.getServerVersion()).toMatchObject({
         name: "tomokichi-portfolio",
         version: "0.1.0",
@@ -78,6 +72,36 @@ describe("Public MCP over Streamable HTTP", () => {
     } finally {
       await client.close();
     }
+  });
+
+  it("rejects the 2025 initialize handshake and advertises only MCP 2026-07-28", async () => {
+    const request = new Request(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "legacy-test", version: "1.0.0" },
+        },
+      }),
+    });
+
+    const response = await worker.fetch(request, env);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      id: 1,
+      error: {
+        code: -32022,
+        data: { requested: "2025-11-25", supported: ["2026-07-28"] },
+      },
+    });
   });
 
   it("verifies host and origin, enforces rate and body limits, and can be disabled", async () => {

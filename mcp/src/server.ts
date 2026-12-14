@@ -1,9 +1,4 @@
-import {
-  createMcpHandler,
-  isLegacyRequest,
-  McpServer,
-  WebStandardStreamableHTTPServerTransport,
-} from "@modelcontextprotocol/server";
+import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { loadPortfolio } from "@tech-blog/portfolio-core/data";
 import {
   createReadTools,
@@ -52,20 +47,10 @@ function createServer(siteOrigin: string) {
   return server;
 }
 
-export async function handleMcpRequest(request: Request, siteOrigin: string) {
-  const factory = () => createServer(siteOrigin);
-  if (!(await isLegacyRequest(request))) {
-    const handler = createMcpHandler(factory, { legacy: "reject", responseMode: "json" });
-    return handler.fetch(request);
-  }
-
-  // Keep the JSON response format used by existing 2025 Streamable HTTP clients.
-  const server = factory();
-  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-  try {
-    await server.connect(transport);
-    return await transport.handleRequest(request);
-  } finally {
-    await server.close();
-  }
+export function handleMcpRequest(request: Request, siteOrigin: string) {
+  const handler = createMcpHandler(() => createServer(siteOrigin), {
+    legacy: "reject",
+    responseMode: "json",
+  });
+  return handler.fetch(request);
 }
