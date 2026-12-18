@@ -11,7 +11,7 @@ The SVG optimizer test checks that the patched tokenizer and Astro work together
 - [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942)
 - [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
 
-Node 26.12.1, pnpm 10.34.9 and Gitleaks 8.30.1 are pinned in `mise.toml`.
+Node 26.15.1, pnpm 10.34.9 and Gitleaks 8.30.1 are pinned in `mise.toml`.
 CI installs the shared lockfile with frozen resolution, scans full Git history
 with secrets redacted and checks both the production and full dependency graphs.
 Network errors and incomplete reports fail the audit. The exceptions file is
@@ -66,7 +66,7 @@ is affected by installation path-traversal advisories including
 and [GHSA-c59q-g84q-2gj5](https://github.com/pnpm/pnpm/security/advisories/GHSA-c59q-g84q-2gj5).
 The toolchain therefore pins pnpm 10.34.9, with the registry SHA-512 integrity
 recorded in `package.json`. Mise uses the npm backend so pnpm runs on the pinned
-Node 26.12.1 instead of the old standalone executable's bundled Node 20.
+Node 26.15.1 instead of the old standalone executable's bundled Node 20.
 
 Gitleaks 8.30.1 scans Git history with secret values redacted. CI and deployment
 fetch full history and run secret scanning, an unfiltered production dependency
@@ -77,7 +77,7 @@ and unavailable audit data. Network errors do not pass the dependency check.
 GitHub Actions are pinned to verified commit SHAs. Deployment runs the
 Cloudflare CLI (`cf deploy ./dist`, 2026-12) from the project's own
 dependencies instead of Wrangler Action, so the build and deploy both run on
-Node 26.12.1.
+Node 26.15.1.
 
 Biome remains at 2.4.15. The compatible-range refresh selected 2.6.3, which added
 Markdown formatting across existing articles and deprecated the current config.

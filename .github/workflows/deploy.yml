@@ -29,6 +29,7 @@ jobs:
           fetch-depth: 0
       - name: Set up toolchain (mise)
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: mise run setup
       - run: mise run security:secrets
       - run: mise run audit
@@ -46,6 +47,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Set up toolchain (mise)
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: mise run setup
       - name: Deploy website
         run: mise run deploy:web
@@ -72,6 +74,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Set up toolchain (mise)
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+      - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: mise run setup
       - name: Deploy Public MCP
         run: mise run deploy:mcp
