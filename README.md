@@ -96,7 +96,7 @@ mise run build
 
 ## 必要な環境
 
-- Node.js 26.12.1（26系を使用。`mise.toml` で固定）
+- Node.js 26.15.1（26系を使用。`mise.toml` で固定）
 - pnpm 10.34.9（`mise.toml` と `package.json` で固定）
 - [mise](https://mise.jdx.dev/getting-started.html)
 
@@ -267,7 +267,7 @@ Other large permanent features are not planned for now.
 
 ## Requirements
 
-* Node.js 26.12.1 (use Node.js 26; pinned in `mise.toml`)
+* Node.js 26.15.1 (use Node.js 26; pinned in `mise.toml`)
 * pnpm 10.34.9 (pinned in `mise.toml` and `package.json`)
 * [mise](https://mise.jdx.dev/getting-started.html)
 

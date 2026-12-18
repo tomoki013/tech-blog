@@ -1,6 +1,6 @@
 # Run `mise install` once. Developers and CI use the same version pins and tasks.
 [tools]
-node = "26.12.1"
+node = "26.15.1"
 "npm:pnpm" = "10.34.9"
 gitleaks = "8.30.1"
 
