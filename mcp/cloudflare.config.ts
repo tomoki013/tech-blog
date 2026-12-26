@@ -6,9 +6,7 @@ export default defineConfig(({ mode }) => {
     throw new Error("MCP_HOST must be a hostname in your Cloudflare zone.");
   }
 
-  const site = new URL(
-    process.env.PUBLIC_SITE_URL || "https://engineer-blog.tomoki-ttttt.workers.dev",
-  );
+  const site = new URL(process.env.PUBLIC_SITE_URL || "https://tomokichi.dev");
   if (host?.toLowerCase() === site.hostname) {
     throw new Error("MCP_HOST must be separate from the Astro website hostname.");
   }
