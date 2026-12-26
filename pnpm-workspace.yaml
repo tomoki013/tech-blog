@@ -11,6 +11,10 @@ overrides:
   # SVGO and css-select use the public tokenizer API. Drop once upstream
   # accepts the patched version.
   "css-what@>=7.0.0 <8.1.0": "8.1.0"
+  # Same path: GHSA-pvqx-4ghw-x6gp and others, fixed only in 4.1.0.
+  "domutils@>=1.0.0 <4.1.0": "4.1.0"
+  # hast-util-from-html (Markdown at build time) still asks for 7.x.
+  "parse5@>=7.0.0 <8.1.1": "8.1.1"
 
 packageExtensions:
   # The Astro language server WASM build uses emnapi core 1.x. Give its WASM
