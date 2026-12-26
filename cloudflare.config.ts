@@ -6,5 +6,8 @@ export default defineConfig({
   worker: {
     name: "engineer-blog",
     compatibilityDate: "2026-05-11",
+    // Only tomokichi.dev: a second URL would be a copy of the site.
+    workersDev: false,
+    previewUrls: false,
   },
 });

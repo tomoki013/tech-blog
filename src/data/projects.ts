@@ -1029,7 +1029,7 @@ Deploy (Cloudflare Workers Static Assets)`,
       ],
     },
     links: {
-      website: "https://engineer-blog.tomoki-ttttt.workers.dev",
+      website: "https://tomokichi.dev",
       article: "/articles/about-this-blog/",
       related: [
         {
