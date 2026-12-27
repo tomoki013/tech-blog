@@ -298,12 +298,8 @@ Admin / Scoring / Quality Improvement`,
       ],
     },
     links: {
-      website: "https://tabide.ai",
       article: "/articles/tabidea-travel-tips-loading-ux/",
-      related: [
-        { title: "ともきちの旅行日記", url: "https://tomokichidiary.com" },
-        { title: "Globe Tabidea", url: "https://globe.tabide.ai" },
-      ],
+      related: [{ title: "ともきちの旅行日記", url: "https://tomokichidiary.com" }],
     },
   },
   {
@@ -543,7 +539,6 @@ Limited retention → auto-delete`,
       ],
     },
     links: {
-      website: "https://nobo.page",
       article: "/articles/login-less-app-security-design/",
     },
   },
