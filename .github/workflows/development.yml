@@ -1,0 +1,46 @@
+name: Development
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+concurrency:
+  group: development-pr-${{ github.repository_id }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  required:
+    name: development / required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^1)" = "$BASE"
+          test "$(git rev-parse HEAD^2)" = "$CANDIDATE"
+          git diff --check "$BASE" HEAD
+      - name: Secret scan
+        run: node .tomokichi/scan.mjs
+      - name: Check project identity and declared checks
+        run: |
+          ruby -ryaml -e '
+            doc = YAML.safe_load(File.read(".tomokichi/project.yml"))
+            abort "project mismatch" unless doc.fetch("project").fetch("name") == ENV.fetch("GITHUB_REPOSITORY").split("/").last
+            abort "branch mismatch" unless doc.fetch("repository").fetch("default_branch") == ENV.fetch("GITHUB_BASE_REF")
+            checks = doc.fetch("checks").fetch("required")
+            abort "missing checks" unless %w[diff secret-scan dependency-scan].all? { |check| checks.include?(check) }
+            abort "repeated check" unless checks.uniq == checks
+          '
+      - name: Check audit inputs for the existing mise audit
+        run: |
+          test -s pnpm-lock.yaml
+          test -s mise.toml
