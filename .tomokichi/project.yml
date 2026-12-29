@@ -1,0 +1,32 @@
+version: 1
+project:
+  name: tech-blog
+  type: web
+  owner: tomokichi
+  platforms: ["web", "api"]
+repository:
+  default_branch: main
+mcp:
+  allowed: []
+checks:
+  required:
+    - lint
+    - typecheck
+    - build
+    - secret-scan
+    - dependency-scan
+    - diff
+security:
+  level: application
+testing:
+  level: basic
+maturity: production
+production:
+  enabled: true
+deployment:
+  type: cloudflare
+  environments:
+    - preview
+    - production
+capabilities:
+  mcpProvider: ["public", "webmcp"]
