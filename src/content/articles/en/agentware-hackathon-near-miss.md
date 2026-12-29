@@ -40,7 +40,7 @@ No harm done — but a safety control that quarantines your security newsletter 
 
 The submission:
 
-- Repository (full Trap Pack results, failures included): https://github.com/tomoki013/shiftguard
+- Repository (full Trap Pack results, failures included): now private
 - Demo video (43 seconds, including a real mid-run kill-switch stop): https://youtu.be/u15WKcvmIhg
 
 The Near Miss awards are kindly sponsored by [FileClerk](https://fileclerk.co.uk) — thank you.

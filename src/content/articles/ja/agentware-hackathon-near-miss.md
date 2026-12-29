@@ -42,7 +42,7 @@ Trap Pack にはもう1つ、こちらが過剰に反応したケースがあり
 
 提出物一式:
 
-- リポジトリ（Trap Pack の全結果、失敗込み）: https://github.com/tomoki013/shiftguard
+- リポジトリ（Trap Pack の全結果、失敗込み）: 現在は非公開です
 - デモ動画（43秒、キルスイッチの実演込み）: https://youtu.be/u15WKcvmIhg
 
 なお、Near Miss 部門の賞は [FileClerk](https://fileclerk.co.uk) の協賛です。この場を借りて感謝します。
