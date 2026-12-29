@@ -40,8 +40,7 @@ jobs:
             abort "missing checks" unless %w[diff secret-scan dependency-scan].all? { |check| checks.include?(check) }
             abort "repeated check" unless checks.uniq == checks
           '
-      - name: Dependency review
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: never
+      - name: Check audit inputs for the existing mise audit
+        run: |
+          test -s pnpm-lock.yaml
+          test -s mise.toml

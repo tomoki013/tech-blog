@@ -15,7 +15,10 @@ export const commit = (s) => typeof s === "string" && /^[0-9a-f]{40}$/.test(s) &
 export function file(dir, relative) {
   const root = realpathSync(dir);
   const name = resolve(root, relative);
-  guard(name.startsWith(root + "/") && lstatSync(name).isFile() && realpathSync(name) === name, "PATH");
+  guard(
+    name.startsWith(root + "/") && lstatSync(name).isFile() && realpathSync(name) === name,
+    "PATH",
+  );
   return readFileSync(name);
 }
 export function git(dir, ...args) {
@@ -42,7 +45,7 @@ export function fields(entry, doc) {
       entry.branch === doc.repository?.default_branch &&
       doc.project.type === entry.type &&
       doc.project.owner === entry.owner,
-    "MANIFEST_ID"
+    "MANIFEST_ID",
   );
   const list = doc.checks?.required;
   guard(
@@ -51,7 +54,7 @@ export function fields(entry, doc) {
       new Set(list).size === list.length &&
       entry.required.length === list.length &&
       entry.required.every((x) => list.includes(x)),
-    "REQUIRED_SET"
+    "REQUIRED_SET",
   );
   guard(!entry.service || doc.production?.enabled === true, "LIVE_DECLARATION");
 }
@@ -62,22 +65,30 @@ export function verify(dir, contract) {
       Array.isArray(contract.steps) &&
       contract.controls &&
       Object.keys(contract.controls).length >= 3,
-    "INCOMPLETE_BINDING"
+    "INCOMPLETE_BINDING",
   );
   const raw = file(dir, ".tomokichi/project.yml");
   for (const [name, hash] of Object.entries(contract.controls))
     guard(sha(file(dir, name)) === hash, "CONTROL_DRIFT:" + name);
   guard(sha(raw) === contract.controls[".tomokichi/project.yml"], "MANIFEST_HASH");
   fields(contract, JSON.parse(raw));
-  return { repo: contract.repo, release: contract.release, expected: contract.required, authority: false };
+  return {
+    repo: contract.repo,
+    release: contract.release,
+    expected: contract.required,
+    authority: false,
+  };
 }
 export function evidence(steps, items) {
-  guard(steps?.length > 0 && new Set(steps).size === steps.length && Array.isArray(items), "NO_CHECKS");
+  guard(
+    steps?.length > 0 && new Set(steps).size === steps.length && Array.isArray(items),
+    "NO_CHECKS",
+  );
   for (const item of steps) {
     const found = items.filter((x) => x.name === item);
     guard(
       found.length === 1 && found[0].status === "completed" && found[0].conclusion === "success",
-      "MISSING_FAILED_SKIPPED_OR_REPEATED:" + item
+      "MISSING_FAILED_SKIPPED_OR_REPEATED:" + item,
     );
   }
 }
@@ -99,7 +110,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         String(pr.base.repo.id) === String(c.githubId) &&
         pr.base.ref === c.branch &&
         process.env.GITHUB_REPOSITORY === c.repo,
-      "PR_OR_TARGET"
+      "PR_OR_TARGET",
     );
     range(dir, pr.base.sha, pr.head.sha, process.env.GITHUB_SHA);
     console.log(JSON.stringify(verify(dir, c)));
